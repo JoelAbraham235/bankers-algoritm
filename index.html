@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Banker’s Algorithm Simulator</title>
+<meta name="description" content="Interactive simulator for the Banker’s Algorithm, the operating-systems method for deadlock avoidance.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Banker’s Algorithm</h1>
+<p class="sub">A deadlock-avoidance simulator. Edit the matrices, run the safety check step by step, then send resource requests and watch the banker grant, delay or deny them.</p>
+</header>
+
+<section>
+<h2>System state</h2>
+<div class="bar">
+<label for="np">Processes</label><input id="np" type="number" min="1" max="8" value="5">
+<label for="nr">Resource types</label><input id="nr" type="number" min="1" max="5" value="3">
+<button id="rs">Resize</button>
+<button id="ex1">Textbook example</button><button id="ex2">Unsafe example</button><button id="rnd">Random state</button>
+</div>
+<div class="scroll" id="tbl"></div>
+<div class="bar" id="avail"></div>
+<div class="note" id="warn"></div>
+</section>
+
+<section>
+<h2>Safety algorithm</h2>
+<p class="mut" style="margin:0">Finds an order in which every process can finish using only the resources that are free or released along the way.</p>
+<div class="bar"><button id="st" class="pri">Step</button><button id="au">Auto-run</button><button id="rst">Reset</button></div>
+<div id="sim"></div>
+</section>
+
+<section>
+<h2>Resource request</h2>
+<p class="mut" style="margin:0">Pick a process and the instances it asks for. The banker pretends to grant the request and only commits if the new state is still safe.</p>
+<div class="bar" id="req"></div>
+<div id="rres"></div>
+</section>
+
+<section>
+<h2>Event log</h2>
+<ul id="log"></ul>
+</section>
+
+<section>
+<h2>How it works</h2>
+<div class="how">
+<div><b>Safety algorithm</b>
+<ol>
+<li>Set <code>Work = Available</code> and <code>Finish[i] = false</code> for every process.</li>
+<li>Find a process with <code>Finish[i] = false</code> and <code>Need[i] ≤ Work</code>.</li>
+<li>If found, set <code>Work = Work + Allocation[i]</code>, mark it finished and repeat.</li>
+<li>If none is found, the state is safe only when every process is finished.</li>
+</ol></div>
+<div><b>Resource-request algorithm</b>
+<ol>
+<li>If <code>Request ≤ Need[i]</code> is false, the process exceeded its declared maximum: error.</li>
+<li>If <code>Request ≤ Available</code> is false, the process must wait.</li>
+<li>Pretend to allocate: subtract from Available and Need, add to Allocation.</li>
+<li>Run the safety algorithm. If safe, grant. If not, roll back and make the process wait.</li>
+</ol></div>
+</div>
+<p class="mut"><code>Need = Max − Allocation</code>. Try the textbook example: grant P1 (1, 0, 2), then ask for P4 (3, 3, 0) and P0 (0, 2, 0).</p>
+</section>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
